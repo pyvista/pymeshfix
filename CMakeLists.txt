@@ -15,10 +15,9 @@ nanobind_add_module(
   # Name of the extension
   _meshfix
 
-  # Target the stable ABI for Python 3.12+, which reduces
-  # the number of binary wheels that must be built. This
-  # does nothing on older Python versions
+  # Ignored below 3.12 and on free-threaded builds, which get version-specific wheels
   STABLE_ABI
+  FREE_THREADED
 
   src/_meshfix.cpp
   src/checkAndRepair.cpp

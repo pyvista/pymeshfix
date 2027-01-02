@@ -23,6 +23,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0  # setuptools-scm needs tags
 
     - name: Build wheels
       uses: pypa/cibuildwheel@v4.4.0
@@ -39,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.13'] # , '3.14']  # skip 3.14 testing until vtk 9.6 is released
+        python-version: ['3.13', '3.14', '3.15']
         os: [ubuntu-24.04, windows-2025, macos-latest, macos-15-intel, ubuntu-24.04-arm]  # must match build_wheels os
     steps:
     - uses: actions/checkout@v7
@@ -71,6 +73,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0  # setuptools-scm needs tags
     - uses: actions/setup-python@v7
       with:
         python-version: 3.13
@@ -101,7 +105,7 @@ jobs:
   release:
     name: Release
     if: github.event_name == 'push' && contains(github.ref, 'refs/tags')
-    needs: [build_wheels, build_sdist]
+    needs: [build_wheels, test_abi3, build_sdist]
     runs-on: ubuntu-latest
     environment:
       name: pypi
