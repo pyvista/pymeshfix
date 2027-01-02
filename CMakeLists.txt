@@ -15,10 +15,9 @@ nanobind_add_module(
   # Name of the extension
   _meshfix
 
-  # Split mode (runtime from nanobind-backend) allows abi3 below 3.12 and abi3t
+  # Ignored below 3.12 and on free-threaded builds, which get version-specific wheels
   STABLE_ABI
   FREE_THREADED
-  BACKEND_MODULE nanobind_backend
 
   src/_meshfix.cpp
   src/checkAndRepair.cpp

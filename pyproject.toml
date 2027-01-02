@@ -20,7 +20,6 @@ classifiers = [
   "Programming Language :: Python :: Free Threading :: 2 - Beta"
 ]
 dependencies = [
-  "nanobind-backend >=1,<2",
   "numpy"
 ]
 description = "Repair triangular meshes using MeshFix"
@@ -55,16 +54,20 @@ Homepage = 'https://github.com/pyvista/pymeshfix'
 
 [tool.cibuildwheel]
 archs = ["auto64"]  # 64-bit only
-build = "cp310-* cp315t-*"  # abi3 wheel for 3.10+, abi3t wheel for free-threaded 3.15+
+build = "cp310-* cp311-* cp312-* cp314t-* cp315t-*"  # cp312 is abi3 and covers 3.12+
 skip = "*musllinux*"
 test-command = "pytest {project}/tests -vv"
 test-requires = "pytest pyvista meshio pymeshfix"
-# vtk has no cp315t wheels for these platforms
-test-skip = "cp315t-macosx_arm64 cp315t-win_*"
 
 [tool.cibuildwheel.macos]
 archs = ["native"]
 environment = { MACOSX_DEPLOYMENT_TARGET = "10.13" }
+
+# pyvista is not installable here (missing pyvista-validation or vtk wheels)
+[[tool.cibuildwheel.overrides]]
+select = "cp314t-* cp315t-macosx_arm64 cp315t-win_*"
+test-command = "pytest {project}/tests/test_free_threading.py -vv"
+test-requires = "pytest"
 
 [tool.codespell]
 quiet-level = 3
@@ -84,11 +87,6 @@ line-length = 100
 select = ["F", "E", "W", "I001"]
 
 [tool.scikit-build]
-wheel.py-api = "cp310"
-
-# Not the combined "cp310.cp315t": nanobind's free-threaded build can't load on GIL Pythons
-[[tool.scikit-build.overrides]]
-if.abi-flags = "t"
-wheel.py-api = "cp315t"
+wheel.py-api = "cp312"
 
 [tool.setuptools_scm]  # required by setuptools-scm even when empty
